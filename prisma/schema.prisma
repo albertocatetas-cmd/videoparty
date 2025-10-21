@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Room {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  mode        String   // 'sync' or 'stream'
+  hostId      String
+  videoUrl    String?
+  currentTime  Float    @default(0)
+  isPlaying   Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  participants Participant[]
+  
+  @@map("rooms")
+}
+
+model Participant {
+  id         String   @id @default(cuid())
+  roomId     String
+  peerId     String   @unique
+  isHost     Boolean  @default(false)
+  joinedAt   DateTime @default(now())
+  
+  room       Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  
+  @@map("participants")
+}
